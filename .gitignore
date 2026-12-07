@@ -3,3 +3,4 @@ dist/
 *.vsix
 .vscode/code-review-draft.json
 .DS_Store
+.vscode-test/

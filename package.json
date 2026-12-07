@@ -433,12 +433,14 @@
     "compile": "npm run check-types && node esbuild.js",
     "watch": "node esbuild.js --watch",
     "test": "vitest run",
+    "test:integration": "npm run compile && node test/integration/runTest.mjs",
     "vscode:prepublish": "npm run check-types && node esbuild.js --production",
-    "package": "vsce package --no-dependencies"
+    "package": "vsce package --no-dependencies --allow-missing-repository"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
     "@types/vscode": "~1.85.0",
+    "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
