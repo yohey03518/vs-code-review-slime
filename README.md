@@ -1,7 +1,8 @@
 # Code Review Slime
 
 A local code review workbench for VS Code. Pick a branch or a set of commits, read the diff with full IDE
-navigation, leave comments with the native Comments UI, and copy a structured Markdown report to the clipboard.
+navigation, leave comments with the native Comments UI, pin Claude Code / Codex suggestions to the code they
+are about, and copy a structured Markdown report to the clipboard.
 
 Built for trunk-based development: you can review **non-contiguous commits** (for example all commits of one
 author) without the commits in between showing up in the diff.
@@ -32,12 +33,51 @@ commits reverse-applied, so changes from unselected commits appear on both sides
 When a selected commit cannot be cleanly separated from an unselected one (both changed the same lines), that
 file falls back to the full range and is marked `⚠ mixed` in the file list.
 
+## AI suggestions
+
+Both commands need a review in progress and the `claude` or `codex` CLI installed and signed in.
+
+- **Run AI Review (Claude / Codex)** – pick the CLI and optionally a skill, and the extension runs the CLI on
+  the reviewed diff. Progress is streamed to the **Code Review AI** output panel and the run can be cancelled
+  from the notification. Claude Code runs as `claude -p --output-format stream-json --verbose`, Codex as
+  `codex exec --sandbox read-only`; the prompt is passed on stdin.
+- **Import AI Report** – for a report you already have. Take it from the clipboard, or paste it into the tab
+  that opens and click **Parse and Align**. The CLI converts the report into suggestions without adding or
+  dropping points. A report that already is the JSON array below is imported directly, without calling a CLI.
+
+Skills are looked up in `codeReview.skillPaths`: every `<name>/SKILL.md` folder and every Markdown file directly
+inside those directories.
+
+Every suggestion is pinned to its file and lines and listed under **Review Comments & AI Suggestions** as
+*pending*. Use **Accept**, **Edit** (which also accepts) or **Dismiss** on the comment or in the list. Only
+accepted suggestions and your own comments are exported.
+
+Line numbers reported by the AI are checked against the `codeSnippet` it returns. If the snippet is not at the
+reported line, the file is searched and the closest match is used. Suggestions without a location, or whose
+file is not part of the review, go to **General** with their original location kept in the text.
+
+```json
+[
+  {
+    "file": "src/services/order.ts",
+    "startLine": 42,
+    "endLine": 50,
+    "title": "Unhandled null",
+    "comment": "Add optional chaining or return early.",
+    "codeSnippet": "const total = order.items.reduce(...)"
+  }
+]
+```
+
 ## Settings
 
 | Setting | Default | Description |
 | :--- | :--- | :--- |
 | `codeReview.autoAdvanceToNextFile` | `false` | Open the next unviewed file after marking one as viewed |
 | `codeReview.draftFilePath` | `.vscode/code-review-draft.json` | Draft file path, relative to the repository root |
+| `codeReview.skillPaths` | `[".claude/skills", ".codex/skills"]` | Directories scanned for review skills; relative, absolute or `~/` |
+| `codeReview.defaultAiCli` | `claude` | CLI offered first |
+| `codeReview.cliCommandOverrides` | `{}` | Per CLI: `path`, extra `args`, `timeoutSeconds` (default 900), e.g. `{ "claude": { "args": ["--model", "sonnet"] } }` |
 | `codeReview.exportPromptTemplate` | *(built in)* | Prompt placed at the top of the exported Markdown |
 | `codeReview.exportContextLines` | `3` | Context lines exported around the commented code |
 | `codeReview.commitListLimit` | `300` | Number of recent commits offered when picking commits |
@@ -48,7 +88,7 @@ file falls back to the full range and is marked `⚠ mixed` in the file list.
 pnpm install
 pnpm run compile            # type-check and bundle to dist/
 pnpm test                   # unit tests (git layer runs against throwaway repositories)
-pnpm run test:integration   # launches a real VS Code instance and drives the extension
+pnpm run test:integration   # launches a real VS Code instance and drives the extension (AI runs use a fake CLI)
 pnpm run package            # build the .vsix
 ```
 
