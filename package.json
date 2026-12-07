@@ -1,8 +1,8 @@
 {
   "name": "code-review-slime",
   "displayName": "Code Review Slime",
-  "description": "A local code review workbench for VS Code: pick branches or commits, review diffs with native comments, and export a structured Markdown report.",
-  "version": "0.1.0",
+  "description": "A local code review workbench for VS Code: pick branches or commits, review diffs with native comments, pin Claude Code / Codex suggestions to the code, and export a structured Markdown report.",
+  "version": "0.2.0",
   "publisher": "slime",
   "private": true,
   "license": "UNLICENSED",
@@ -62,6 +62,18 @@
         "title": "Finish Review & Restore Branch",
         "category": "Code Review",
         "icon": "$(sign-out)"
+      },
+      {
+        "command": "codeReview.runAiReview",
+        "title": "Run AI Review (Claude / Codex)",
+        "category": "Code Review",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "codeReview.importAiReport",
+        "title": "Import AI Report",
+        "category": "Code Review",
+        "icon": "$(cloud-download)"
       },
       {
         "command": "codeReview.addGeneralComment",
@@ -171,10 +183,48 @@
         "command": "codeReview.comment.cancel",
         "title": "Cancel",
         "category": "Code Review"
+      },
+      {
+        "command": "codeReview.parseImportedReport",
+        "title": "Parse and Align",
+        "category": "Code Review",
+        "icon": "$(wand)"
+      },
+      {
+        "command": "codeReview.comment.approve",
+        "title": "Accept",
+        "category": "Code Review",
+        "icon": "$(check)"
+      },
+      {
+        "command": "codeReview.comment.dismiss",
+        "title": "Dismiss",
+        "category": "Code Review",
+        "icon": "$(close)"
+      },
+      {
+        "command": "codeReview.comments.approveItem",
+        "title": "Accept Suggestion",
+        "category": "Code Review",
+        "icon": "$(check)"
+      },
+      {
+        "command": "codeReview.comments.dismissItem",
+        "title": "Dismiss Suggestion",
+        "category": "Code Review",
+        "icon": "$(close)"
       }
     ],
     "menus": {
       "commandPalette": [
+        {
+          "command": "codeReview.runAiReview",
+          "when": "codeReview.hasSession"
+        },
+        {
+          "command": "codeReview.importAiReport",
+          "when": "codeReview.hasSession"
+        },
         {
           "command": "codeReview.finishReview",
           "when": "codeReview.hasSession"
@@ -254,6 +304,26 @@
         {
           "command": "codeReview.comment.cancel",
           "when": "false"
+        },
+        {
+          "command": "codeReview.parseImportedReport",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comment.approve",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comment.dismiss",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comments.approveItem",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comments.dismissItem",
+          "when": "false"
         }
       ],
       "view/title": [
@@ -288,19 +358,29 @@
           "group": "navigation@4"
         },
         {
-          "command": "codeReview.addGeneralComment",
+          "command": "codeReview.runAiReview",
           "when": "view == codeReview.comments && codeReview.hasSession",
           "group": "navigation@1"
         },
         {
-          "command": "codeReview.comments.filter",
+          "command": "codeReview.importAiReport",
           "when": "view == codeReview.comments && codeReview.hasSession",
           "group": "navigation@2"
         },
         {
-          "command": "codeReview.copyMarkdown",
+          "command": "codeReview.addGeneralComment",
           "when": "view == codeReview.comments && codeReview.hasSession",
           "group": "navigation@3"
+        },
+        {
+          "command": "codeReview.comments.filter",
+          "when": "view == codeReview.comments && codeReview.hasSession",
+          "group": "navigation@4"
+        },
+        {
+          "command": "codeReview.copyMarkdown",
+          "when": "view == codeReview.comments && codeReview.hasSession",
+          "group": "navigation@5"
         }
       ],
       "view/item/context": [
@@ -310,14 +390,24 @@
           "group": "inline"
         },
         {
-          "command": "codeReview.comments.editItem",
-          "when": "view == codeReview.comments && viewItem =~ /^comment/",
+          "command": "codeReview.comments.approveItem",
+          "when": "view == codeReview.comments && viewItem == comment.ai.pending",
           "group": "inline@1"
         },
         {
-          "command": "codeReview.comments.deleteItem",
+          "command": "codeReview.comments.editItem",
           "when": "view == codeReview.comments && viewItem =~ /^comment/",
           "group": "inline@2"
+        },
+        {
+          "command": "codeReview.comments.dismissItem",
+          "when": "view == codeReview.comments && viewItem =~ /^comment\\.ai/",
+          "group": "inline@3"
+        },
+        {
+          "command": "codeReview.comments.deleteItem",
+          "when": "view == codeReview.comments && viewItem == comment",
+          "group": "inline@3"
         }
       ],
       "editor/title": [
@@ -335,6 +425,11 @@
           "command": "codeReview.unmarkViewed",
           "when": "codeReview.activeIsReviewFile && codeReview.activeFileViewed",
           "group": "navigation@2"
+        },
+        {
+          "command": "codeReview.parseImportedReport",
+          "when": "codeReview.activeIsImportDocument",
+          "group": "navigation@1"
         }
       ],
       "comments/commentThread/context": [
@@ -346,14 +441,24 @@
       ],
       "comments/comment/title": [
         {
+          "command": "codeReview.comment.approve",
+          "group": "inline@1",
+          "when": "commentController == codeReviewSlime && comment == comment.ai.pending"
+        },
+        {
           "command": "codeReview.comment.edit",
-          "group": "group@1",
+          "group": "inline@2",
           "when": "commentController == codeReviewSlime"
         },
         {
+          "command": "codeReview.comment.dismiss",
+          "group": "inline@3",
+          "when": "commentController == codeReviewSlime && comment =~ /^comment\\.ai/"
+        },
+        {
           "command": "codeReview.comment.delete",
-          "group": "group@2",
-          "when": "commentController == codeReviewSlime"
+          "group": "inline@3",
+          "when": "commentController == codeReviewSlime && comment == comment"
         }
       ],
       "comments/comment/context": [
@@ -391,7 +496,7 @@
             ".claude/skills",
             ".codex/skills"
           ],
-          "description": "Directories (relative to the repository root) scanned for AI skill files."
+          "description": "Directories scanned for AI review skills (`<name>/SKILL.md` folders or Markdown files). Relative to the repository root; absolute and `~/` paths are also accepted."
         },
         "codeReview.defaultAiCli": {
           "type": "string",
@@ -400,12 +505,53 @@
             "codex"
           ],
           "default": "claude",
-          "description": "Local AI CLI used by default."
+          "description": "AI CLI offered first when running an AI review."
         },
         "codeReview.cliCommandOverrides": {
           "type": "object",
           "default": {},
-          "description": "Custom CLI executable paths or extra arguments (for example model or timeout)."
+          "markdownDescription": "Per-CLI overrides, keyed by `claude` or `codex`. Each entry may set `path` (executable to run), `args` (extra arguments, for example a model) and `timeoutSeconds` (default 900). Example: `{ \"claude\": { \"args\": [\"--model\", \"sonnet\"], \"timeoutSeconds\": 600 } }`",
+          "additionalProperties": false,
+          "properties": {
+            "claude": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "args": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "timeoutSeconds": {
+                  "type": "number",
+                  "minimum": 1
+                }
+              }
+            },
+            "codex": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "args": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "timeoutSeconds": {
+                  "type": "number",
+                  "minimum": 1
+                }
+              }
+            }
+          }
         },
         "codeReview.exportPromptTemplate": {
           "type": "string",

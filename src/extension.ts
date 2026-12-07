@@ -1,5 +1,13 @@
 import * as vscode from 'vscode';
 import { ReviewCommentController } from './comments/commentController';
+import {
+  approveCommentItem,
+  dismissCommentItem,
+  importAiReport,
+  isImportDocument,
+  parseImportedReport,
+  runAiReview,
+} from './commands/aiCommands';
 import { addGeneralComment, copyReviewMarkdown, deleteCommentItem, editCommentItem, filterComments } from './commands/commentCommands';
 import { activeReviewFile, openFileDiff, revealComment, setActiveFileViewed, setViewed, toggleDiffView } from './commands/navigation';
 import { finishReview, startReview } from './commands/reviewCommands';
@@ -36,7 +44,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
   statusBar.command = 'codeReview.finishReview';
 
-  const services: Services = { context, git, session, comments, filesTree, filesView, commentsTree, commentsView };
+  const aiOutput = vscode.window.createOutputChannel('Code Review AI');
+
+  const services: Services = { context, git, session, comments, filesTree, filesView, commentsTree, commentsView, aiOutput };
 
   const refreshUi = () => {
     filesTree.refresh();
@@ -78,6 +88,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     commentsView,
     comments,
     statusBar,
+    aiOutput,
     draftWatcher,
     draftWatcher.onDidChange(reloadDraft),
     draftWatcher.onDidCreate(reloadDraft),
@@ -115,6 +126,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     register('codeReview.comment.save', (note) => comments.saveEdit(note)),
     register('codeReview.comment.cancel', (note) => comments.cancelEdit(note)),
     register('codeReview.comment.delete', (note) => comments.delete(note)),
+    register('codeReview.comment.approve', (note) => comments.approve(note)),
+    register('codeReview.comment.dismiss', (note) => comments.dismiss(note)),
+    register('codeReview.comments.approveItem', (node) => approveCommentItem(services, node)),
+    register('codeReview.comments.dismissItem', (node) => dismissCommentItem(services, node)),
+    register('codeReview.runAiReview', (args) => runAiReview(services, args)),
+    register('codeReview.importAiReport', (args) => importAiReport(services, args)),
+    register('codeReview.parseImportedReport', () => parseImportedReport(services)),
   );
 
   try {
@@ -163,4 +181,5 @@ function updateContextKeys(services: Services): void {
   void set('codeReview.hideViewed', filesTree.hideViewed);
   void set('codeReview.activeIsReviewFile', active !== undefined);
   void set('codeReview.activeFileViewed', active !== undefined && session.isViewed(active.file.path));
+  void set('codeReview.activeIsImportDocument', session.isActive && isImportDocument(vscode.window.activeTextEditor?.document.uri));
 }

@@ -14,6 +14,8 @@ export interface Services {
   filesView: vscode.TreeView<FileTreeNode>;
   commentsTree: CommentsTree;
   commentsView: vscode.TreeView<CommentTreeNode>;
+  /** The "Code Review AI" output panel. */
+  aiOutput: vscode.OutputChannel;
 }
 
 export function errorMessage(e: unknown): string {

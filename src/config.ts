@@ -1,12 +1,7 @@
 import * as vscode from 'vscode';
+import type { AiCli, CliOverride } from './ai/cliRunner';
 
-export type AiCli = 'claude' | 'codex';
-
-export interface CliOverride {
-  path?: string;
-  args?: string[];
-  timeoutSeconds?: number;
-}
+export type { AiCli, CliOverride };
 
 export function getConfig() {
   const config = vscode.workspace.getConfiguration('codeReview');

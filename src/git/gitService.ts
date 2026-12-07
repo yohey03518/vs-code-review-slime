@@ -88,6 +88,11 @@ export class GitService {
     return this.raw.tryRun(['show', `${ref}:${path}`]);
   }
 
+  /** Unified diff between two tree-ishes. */
+  async diffText(baseRef: string, headRef: string): Promise<string> {
+    return this.raw.run(['diff', '--no-color', '--no-ext-diff', '-M', baseRef, headRef]);
+  }
+
   async isIgnored(path: string): Promise<boolean> {
     return (await this.raw.tryRun(['check-ignore', '-q', '--', path])) !== undefined;
   }

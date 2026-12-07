@@ -192,8 +192,10 @@ export class ReviewSession implements vscode.Disposable {
     this.emitter.fire({ type: 'commentAdded', comment });
   }
 
-  async addComments(comments: readonly ReviewComment[]): Promise<void> {
-    this.draft.comments.push(...comments);
+  /** Removes the comments matching `remove` and appends `added` in one step. */
+  async replaceComments(remove: (comment: ReviewComment) => boolean, added: readonly ReviewComment[]): Promise<void> {
+    const draft = this.draft;
+    draft.comments = [...draft.comments.filter((c) => !remove(c)), ...added];
     await this.save();
     this.emitter.fire({ type: 'reset' });
   }
