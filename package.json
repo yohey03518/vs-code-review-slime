@@ -1,0 +1,447 @@
+{
+  "name": "code-review-slime",
+  "displayName": "Code Review Slime",
+  "description": "A local code review workbench for VS Code: pick branches or commits, review diffs with native comments, and export a structured Markdown report.",
+  "version": "0.1.0",
+  "publisher": "slime",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codeReview",
+          "title": "Code Review",
+          "icon": "resources/activity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "codeReview": [
+        {
+          "id": "codeReview.files",
+          "name": "Changed Files"
+        },
+        {
+          "id": "codeReview.comments",
+          "name": "Review Comments & AI Suggestions"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "codeReview.files",
+        "contents": "No active review.\n[Start New Review](command:codeReview.startReview)",
+        "when": "!codeReview.hasSession"
+      },
+      {
+        "view": "codeReview.comments",
+        "contents": "Comments appear here once a review is started.",
+        "when": "!codeReview.hasSession"
+      }
+    ],
+    "commands": [
+      {
+        "command": "codeReview.startReview",
+        "title": "Start New Review",
+        "category": "Code Review",
+        "icon": "$(add)"
+      },
+      {
+        "command": "codeReview.finishReview",
+        "title": "Finish Review & Restore Branch",
+        "category": "Code Review",
+        "icon": "$(sign-out)"
+      },
+      {
+        "command": "codeReview.addGeneralComment",
+        "title": "Add General Comment",
+        "category": "Code Review",
+        "icon": "$(add)"
+      },
+      {
+        "command": "codeReview.copyMarkdown",
+        "title": "Copy Review Markdown to Clipboard",
+        "category": "Code Review",
+        "icon": "$(clippy)"
+      },
+      {
+        "command": "codeReview.toggleDiffView",
+        "title": "Open Local File / Toggle Diff View",
+        "category": "Code Review",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "codeReview.markViewed",
+        "title": "Mark as Viewed",
+        "category": "Code Review",
+        "icon": "$(pass)"
+      },
+      {
+        "command": "codeReview.unmarkViewed",
+        "title": "Unmark Viewed",
+        "category": "Code Review",
+        "icon": "$(pass-filled)"
+      },
+      {
+        "command": "codeReview.files.viewAsTree",
+        "title": "View as Tree",
+        "category": "Code Review",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "codeReview.files.viewAsList",
+        "title": "View as List",
+        "category": "Code Review",
+        "icon": "$(list-flat)"
+      },
+      {
+        "command": "codeReview.files.hideViewed",
+        "title": "Show Unviewed Files Only",
+        "category": "Code Review",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "codeReview.files.showViewed",
+        "title": "Show All Files",
+        "category": "Code Review",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "codeReview.comments.filter",
+        "title": "Filter Comments",
+        "category": "Code Review",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "codeReview.comments.editItem",
+        "title": "Edit Comment",
+        "category": "Code Review",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "codeReview.comments.deleteItem",
+        "title": "Delete Comment",
+        "category": "Code Review",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "codeReview.openFileDiff",
+        "title": "Open Diff",
+        "category": "Code Review"
+      },
+      {
+        "command": "codeReview.revealComment",
+        "title": "Reveal Comment",
+        "category": "Code Review"
+      },
+      {
+        "command": "codeReview.comment.create",
+        "title": "Add Comment",
+        "category": "Code Review"
+      },
+      {
+        "command": "codeReview.comment.edit",
+        "title": "Edit",
+        "category": "Code Review",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "codeReview.comment.delete",
+        "title": "Delete",
+        "category": "Code Review",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "codeReview.comment.save",
+        "title": "Save",
+        "category": "Code Review"
+      },
+      {
+        "command": "codeReview.comment.cancel",
+        "title": "Cancel",
+        "category": "Code Review"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "codeReview.finishReview",
+          "when": "codeReview.hasSession"
+        },
+        {
+          "command": "codeReview.addGeneralComment",
+          "when": "codeReview.hasSession"
+        },
+        {
+          "command": "codeReview.copyMarkdown",
+          "when": "codeReview.hasSession"
+        },
+        {
+          "command": "codeReview.toggleDiffView",
+          "when": "codeReview.activeIsReviewFile"
+        },
+        {
+          "command": "codeReview.markViewed",
+          "when": "codeReview.activeIsReviewFile && !codeReview.activeFileViewed"
+        },
+        {
+          "command": "codeReview.unmarkViewed",
+          "when": "codeReview.activeIsReviewFile && codeReview.activeFileViewed"
+        },
+        {
+          "command": "codeReview.files.viewAsTree",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.files.viewAsList",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.files.hideViewed",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.files.showViewed",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comments.filter",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comments.editItem",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comments.deleteItem",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.openFileDiff",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.revealComment",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comment.create",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comment.edit",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comment.delete",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comment.save",
+          "when": "false"
+        },
+        {
+          "command": "codeReview.comment.cancel",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "codeReview.startReview",
+          "when": "view == codeReview.files",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codeReview.files.viewAsTree",
+          "when": "view == codeReview.files && codeReview.hasSession && codeReview.fileViewMode == list",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codeReview.files.viewAsList",
+          "when": "view == codeReview.files && codeReview.hasSession && codeReview.fileViewMode == tree",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codeReview.files.hideViewed",
+          "when": "view == codeReview.files && codeReview.hasSession && !codeReview.hideViewed",
+          "group": "navigation@3"
+        },
+        {
+          "command": "codeReview.files.showViewed",
+          "when": "view == codeReview.files && codeReview.hasSession && codeReview.hideViewed",
+          "group": "navigation@3"
+        },
+        {
+          "command": "codeReview.finishReview",
+          "when": "view == codeReview.files && codeReview.hasSession",
+          "group": "navigation@4"
+        },
+        {
+          "command": "codeReview.addGeneralComment",
+          "when": "view == codeReview.comments && codeReview.hasSession",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codeReview.comments.filter",
+          "when": "view == codeReview.comments && codeReview.hasSession",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codeReview.copyMarkdown",
+          "when": "view == codeReview.comments && codeReview.hasSession",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "codeReview.addGeneralComment",
+          "when": "view == codeReview.comments && viewItem == generalGroup",
+          "group": "inline"
+        },
+        {
+          "command": "codeReview.comments.editItem",
+          "when": "view == codeReview.comments && viewItem =~ /^comment/",
+          "group": "inline@1"
+        },
+        {
+          "command": "codeReview.comments.deleteItem",
+          "when": "view == codeReview.comments && viewItem =~ /^comment/",
+          "group": "inline@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "codeReview.toggleDiffView",
+          "when": "codeReview.activeIsReviewFile",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codeReview.markViewed",
+          "when": "codeReview.activeIsReviewFile && !codeReview.activeFileViewed",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codeReview.unmarkViewed",
+          "when": "codeReview.activeIsReviewFile && codeReview.activeFileViewed",
+          "group": "navigation@2"
+        }
+      ],
+      "comments/commentThread/context": [
+        {
+          "command": "codeReview.comment.create",
+          "group": "inline",
+          "when": "commentController == codeReviewSlime && commentThreadIsEmpty"
+        }
+      ],
+      "comments/comment/title": [
+        {
+          "command": "codeReview.comment.edit",
+          "group": "group@1",
+          "when": "commentController == codeReviewSlime"
+        },
+        {
+          "command": "codeReview.comment.delete",
+          "group": "group@2",
+          "when": "commentController == codeReviewSlime"
+        }
+      ],
+      "comments/comment/context": [
+        {
+          "command": "codeReview.comment.cancel",
+          "group": "inline@1",
+          "when": "commentController == codeReviewSlime"
+        },
+        {
+          "command": "codeReview.comment.save",
+          "group": "inline@2",
+          "when": "commentController == codeReviewSlime"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Code Review",
+      "properties": {
+        "codeReview.autoAdvanceToNextFile": {
+          "type": "boolean",
+          "default": false,
+          "description": "After marking a file as viewed, automatically open the next unviewed file."
+        },
+        "codeReview.draftFilePath": {
+          "type": "string",
+          "default": ".vscode/code-review-draft.json",
+          "description": "Path of the review draft file, relative to the repository root."
+        },
+        "codeReview.skillPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            ".claude/skills",
+            ".codex/skills"
+          ],
+          "description": "Directories (relative to the repository root) scanned for AI skill files."
+        },
+        "codeReview.defaultAiCli": {
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex"
+          ],
+          "default": "claude",
+          "description": "Local AI CLI used by default."
+        },
+        "codeReview.cliCommandOverrides": {
+          "type": "object",
+          "default": {},
+          "description": "Custom CLI executable paths or extra arguments (for example model or timeout)."
+        },
+        "codeReview.exportPromptTemplate": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "Please turn the following code review notes into a professional, constructive review report for the developer. Keep every point, preserve the file paths and line references, and group related feedback together.",
+          "description": "Prompt placed at the top of the exported Markdown."
+        },
+        "codeReview.exportContextLines": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "description": "Number of context lines captured before and after the commented code when exporting."
+        },
+        "codeReview.commitListLimit": {
+          "type": "number",
+          "default": 300,
+          "minimum": 1,
+          "description": "Maximum number of recent commits listed when picking commits to review."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "compile": "npm run check-types && node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "test": "vitest run",
+    "vscode:prepublish": "npm run check-types && node esbuild.js --production",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/vscode": "~1.85.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
