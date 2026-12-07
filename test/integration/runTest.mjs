@@ -63,12 +63,22 @@ writeFileSync(
   }),
 );
 
+// AI runs go through a fake CLI; the prompt it receives is written to FAKE_PROMPT_OUT.
+const fakeClaude = resolve(here, '../fixtures/fake-claude.mjs');
+writeFileSync(
+  join(repo, '.vscode/settings.json'),
+  JSON.stringify({ 'codeReview.cliCommandOverrides': { claude: { path: fakeClaude } } }),
+);
+mkdirSync(join(repo, '.claude/skills/team-review'), { recursive: true });
+writeFileSync(join(repo, '.claude/skills/team-review/SKILL.md'), '---\nname: team-review\n---\nAlways check null handling.\n');
+const promptOut = join(repo, '.vscode/fake-prompt.txt');
+
 try {
   await runTests({
     extensionDevelopmentPath,
     extensionTestsPath: resolve(here, 'suite.cjs'),
     launchArgs: [repo, '--disable-extensions', '--disable-workspace-trust'],
-    extensionTestsEnv: { SLIME_TEST_REPO: repo },
+    extensionTestsEnv: { SLIME_TEST_REPO: repo, FAKE_PROMPT_OUT: promptOut },
   });
 } finally {
   rmSync(repo, { recursive: true, force: true });

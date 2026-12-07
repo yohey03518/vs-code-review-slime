@@ -103,6 +103,76 @@ step('reloads a draft edited outside of VS Code', async () => {
   assert.ok(reloaded.comments.some((c) => c.id === 'external-1'));
 });
 
+// --- AI integration, driven through the fake CLI configured in the workspace settings ---
+
+const aiComments = () => readDraft().comments.filter((c) => c.source === 'ai');
+
+step('runs an AI review with a skill and pins the suggestions', async () => {
+  await vscode.commands.executeCommand('codeReview.runAiReview', {
+    cli: 'claude',
+    skillPath: join(repo, '.claude/skills/team-review/SKILL.md'),
+  });
+
+  const prompt = readFileSync(process.env.FAKE_PROMPT_OUT, 'utf8');
+  assert.match(prompt, /Always check null handling\./);
+  assert.match(prompt, /alice edits line 12 \(alice\)/);
+  assert.match(prompt, /\+alice 12/);
+  assert.doesNotMatch(prompt, /\+bob 25/, 'the unselected commit is not part of the diff');
+
+  const comments = aiComments();
+  assert.equal(comments.length, 3);
+  assert.ok(comments.every((c) => c.status === 'pending'));
+  const [pinned, unknownFile, overall] = comments;
+  // The fake CLI reports line 14; the snippet "alice 12" corrects it to line 12.
+  assert.deepEqual([pinned.file, pinned.startLine, pinned.endLine, pinned.title, pinned.codeSnippet], ['a.ts', 12, 12, 'Magic value', 'alice 12']);
+  assert.deepEqual([unknownFile.file, unknownFile.body], [null, '(`missing.ts:3`) Cannot be anchored.']);
+  assert.deepEqual([overall.file, overall.body], [null, 'Consider adding tests.']);
+});
+
+step('accepts, edits and dismisses AI suggestions', async () => {
+  const [pinned, unknownFile, overall] = aiComments();
+  await vscode.commands.executeCommand('codeReview.comment.approve', { id: pinned.id });
+  await vscode.commands.executeCommand('codeReview.comments.dismissItem', { kind: 'comment', comment: unknownFile });
+  await vscode.commands.executeCommand('codeReview.comment.save', { id: overall.id, body: 'Please add tests.' });
+
+  const after = aiComments();
+  assert.deepEqual(after.map((c) => c.status), ['approved', 'dismissed', 'approved']);
+  assert.equal(after[2].body, 'Please add tests.');
+});
+
+step('exports accepted AI suggestions only', async () => {
+  const previous = await vscode.env.clipboard.readText();
+  try {
+    await vscode.commands.executeCommand('codeReview.copyMarkdown');
+    const markdown = await vscode.env.clipboard.readText();
+    assert.match(markdown, /\*\*Magic value\*\*\nExplain why 12\./);
+    assert.match(markdown, /Please add tests\./);
+    assert.doesNotMatch(markdown, /Cannot be anchored/);
+  } finally {
+    await vscode.env.clipboard.writeText(previous);
+  }
+});
+
+step('imports a free-form report through the CLI', async () => {
+  await vscode.commands.executeCommand('codeReview.importAiReport', {
+    cli: 'claude',
+    report: '# Review\n\n- a.ts: the value 12 needs an explanation',
+  });
+  const prompt = readFileSync(process.env.FAKE_PROMPT_OUT, 'utf8');
+  assert.match(prompt, /the value 12 needs an explanation/);
+  assert.equal(aiComments().length, 6);
+});
+
+step('imports a report that already is structured JSON without calling the CLI', async () => {
+  writeFileSync(process.env.FAKE_PROMPT_OUT, '');
+  await vscode.commands.executeCommand('codeReview.importAiReport', {
+    report: JSON.stringify([{ file: 'a.ts', startLine: 9, endLine: 9, title: 'Direct', comment: 'From JSON', codeSnippet: 'alice 2' }]),
+  });
+  assert.equal(readFileSync(process.env.FAKE_PROMPT_OUT, 'utf8'), '');
+  const direct = aiComments().find((c) => c.title === 'Direct');
+  assert.deepEqual([direct.file, direct.startLine, direct.status], ['a.ts', 2, 'pending']);
+});
+
 exports.run = async () => {
   for (const { name, fn } of steps) {
     try {
