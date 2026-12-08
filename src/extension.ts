@@ -112,6 +112,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     register('codeReview.toggleDiffView', () => toggleDiffView(services)),
     register('codeReview.markViewed', () => setActiveFileViewed(services, true)),
     register('codeReview.unmarkViewed', () => setActiveFileViewed(services, false)),
+    register('codeReview.files.markItemViewed', (node) => setViewed(services, node.file, true)),
+    register('codeReview.files.unmarkItemViewed', (node) => setViewed(services, node.file, false)),
     register('codeReview.files.viewAsTree', () => setViewMode('tree')),
     register('codeReview.files.viewAsList', () => setViewMode('list')),
     register('codeReview.files.hideViewed', () => setHideViewed(true)),

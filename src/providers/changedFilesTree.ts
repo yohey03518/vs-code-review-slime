@@ -64,10 +64,9 @@ export class ChangedFilesTree implements vscode.TreeDataProvider<FileTreeNode> {
     const item = new vscode.TreeItem(posix.basename(file.path), vscode.TreeItemCollapsibleState.None);
     item.id = `file:${file.path}`;
     item.resourceUri = this.session.localUri(file);
-    item.contextValue = 'file';
-    item.checkboxState = this.session.isViewed(file.path)
-      ? vscode.TreeItemCheckboxState.Checked
-      : vscode.TreeItemCheckboxState.Unchecked;
+    const viewed = this.session.isViewed(file.path);
+    item.contextValue = viewed ? 'file.viewed' : 'file.unviewed';
+    item.checkboxState = viewed ? vscode.TreeItemCheckboxState.Checked : vscode.TreeItemCheckboxState.Unchecked;
     item.command = { command: 'codeReview.openFileDiff', title: 'Open Diff', arguments: [file] };
 
     const count = this.session.visibleComments(file.path).length;
