@@ -9,3 +9,5 @@ vitest.config.mts
 **/*.map
 *.vsix
 .vscode-test/**
+pnpm-lock.yaml
+pnpm-workspace.yaml

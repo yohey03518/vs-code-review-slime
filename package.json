@@ -428,13 +428,14 @@
       }
     }
   },
+  "packageManager": "pnpm@11.1.2",
   "scripts": {
     "check-types": "tsc --noEmit",
-    "compile": "npm run check-types && node esbuild.js",
+    "compile": "pnpm run check-types && node esbuild.js",
     "watch": "node esbuild.js --watch",
     "test": "vitest run",
-    "test:integration": "npm run compile && node test/integration/runTest.mjs",
-    "vscode:prepublish": "npm run check-types && node esbuild.js --production",
+    "test:integration": "pnpm run compile && node test/integration/runTest.mjs",
+    "vscode:prepublish": "pnpm run check-types && node esbuild.js --production",
     "package": "vsce package --no-dependencies --allow-missing-repository"
   },
   "devDependencies": {

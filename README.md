@@ -45,11 +45,11 @@ file falls back to the full range and is marked `⚠ mixed` in the file list.
 ## Development
 
 ```sh
-npm install
-npm run compile            # type-check and bundle to dist/
-npm test                   # unit tests (git layer runs against throwaway repositories)
-npm run test:integration   # launches a real VS Code instance and drives the extension
-npm run package            # build the .vsix
+pnpm install
+pnpm run compile            # type-check and bundle to dist/
+pnpm test                   # unit tests (git layer runs against throwaway repositories)
+pnpm run test:integration   # launches a real VS Code instance and drives the extension
+pnpm run package            # build the .vsix
 ```
 
 Press `F5` in VS Code to launch an Extension Development Host. Install a packaged build with
