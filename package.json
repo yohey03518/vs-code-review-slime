@@ -501,7 +501,7 @@
       ]
     },
     "configuration": {
-      "title": "Code Review",
+      "title": "Code Review Slime",
       "properties": {
         "codeReview.autoAdvanceToNextFile": {
           "type": "boolean",
