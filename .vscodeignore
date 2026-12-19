@@ -12,3 +12,4 @@ vitest.config.mts
 pnpm-lock.yaml
 pnpm-workspace.yaml
 resources/icon.svg
+.github/**
