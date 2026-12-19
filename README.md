@@ -1,5 +1,7 @@
 # Code Review Slime
 
+<img src="resources/icon.png" alt="Code Review Slime logo" width="128">
+
 A local code review workbench for VS Code. Pick a branch or a set of commits, read the diff with full IDE
 navigation, leave comments with the native Comments UI, pin Claude Code / Codex suggestions to the code they
 are about, and copy a structured Markdown report to the clipboard.
