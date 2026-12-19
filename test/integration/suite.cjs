@@ -23,7 +23,7 @@ const steps = [];
 const step = (name, fn) => steps.push({ name, fn });
 
 step('activates and restores the draft', async () => {
-  const extension = vscode.extensions.getExtension('slime.code-review-slime');
+  const extension = vscode.extensions.getExtension('yohey03518.code-review-slime');
   assert.ok(extension, 'extension is installed');
   await extension.activate();
   const commands = await vscode.commands.getCommands(true);
