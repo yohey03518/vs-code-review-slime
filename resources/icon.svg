@@ -17,25 +17,28 @@
 
   <rect width="256" height="256" rx="48" fill="url(#bg)"/>
 
-  <!-- code about to be eaten -->
+  <!-- more code waiting its turn -->
   <g font-family="Menlo, Consolas, 'Courier New', monospace" font-weight="700" text-anchor="middle">
-    <text x="92" y="56" font-size="42" fill="#ffd166" transform="rotate(-8 92 56)">&lt;/&gt;</text>
-    <text x="40" y="96" font-size="24" fill="#7ee787" transform="rotate(-18 40 96)">{}</text>
+    <text x="62" y="66" font-size="36" fill="#7ee787" transform="rotate(-14 62 66)">{}</text>
+    <text x="112" y="46" font-size="24" fill="#ff8fa3" transform="rotate(10 112 46)">;</text>
   </g>
 
   <!-- ground shadow -->
   <ellipse cx="118" cy="224" rx="84" ry="9" fill="#000000" opacity="0.3"/>
 
-  <!-- raised arm holding a fork (behind the body) -->
-  <g transform="rotate(24 196 96)">
+  <!-- raised arm holding a fork with a piece of code on it (behind the body) -->
+  <g transform="rotate(10 190 112)">
     <g fill="url(#fork)" stroke="#8792a6" stroke-width="1.5" stroke-linejoin="round">
-      <rect x="192" y="60" width="8" height="74" rx="4"/>
-      <path d="M180 22 v30 q0 14 16 14 q16 0 16 -14 v-30 h-5 v26 h-5 v-26 h-5 v26 h-2 v-26 h-5 v26 h-5 v-26 z"/>
+      <rect x="186" y="62" width="8" height="72" rx="4"/>
+      <path d="M174 14 v38 q0 14 16 14 q16 0 16 -14 v-38 h-5 v34 h-5 v-34 h-5 v34 h-2 v-34 h-5 v34 h-5 v-34 z"/>
     </g>
+    <rect x="156" y="27" width="68" height="30" rx="7" fill="#24324f" stroke="#ffd166" stroke-width="2.5"/>
+    <text x="190" y="50" font-family="Menlo, Consolas, 'Courier New', monospace" font-weight="700" font-size="22"
+          text-anchor="middle" fill="#ffd166">&lt;/&gt;</text>
   </g>
-  <path d="M176 150 Q 196 136 206 108" fill="none" stroke="#4f97d8" stroke-width="15" stroke-linecap="round"/>
-  <path d="M176 150 Q 196 136 206 108" fill="none" stroke="#9ccdf6" stroke-width="10" stroke-linecap="round"/>
-  <circle cx="207" cy="106" r="10" fill="#9ccdf6" stroke="#4f97d8" stroke-width="2.5"/>
+  <path d="M174 152 Q 188 140 192 118" fill="none" stroke="#4f97d8" stroke-width="15" stroke-linecap="round"/>
+  <path d="M174 152 Q 188 140 192 118" fill="none" stroke="#9ccdf6" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="192" cy="115" r="10" fill="#9ccdf6" stroke="#4f97d8" stroke-width="2.5"/>
 
   <!-- slime body -->
   <path d="M118 72
@@ -54,5 +57,6 @@
   <circle cx="142" cy="142" r="5" fill="#17263f"/>
 
   <!-- blush -->
+  <ellipse cx="72" cy="176" rx="11" ry="7" fill="#ff8fa3" opacity="0.6"/>
   <ellipse cx="164" cy="176" rx="11" ry="7" fill="#ff8fa3" opacity="0.6"/>
 </svg>
