@@ -53,37 +53,37 @@
     "commands": [
       {
         "command": "codeReview.startReview",
-        "title": "Start New Review",
+        "title": "Start New Review — pick commits or a branch to review",
         "category": "Code Review",
         "icon": "$(add)"
       },
       {
         "command": "codeReview.finishReview",
-        "title": "Finish Review & Restore Branch",
+        "title": "Finish Review & Restore Branch — switch back to the original branch and optionally clear the draft",
         "category": "Code Review",
         "icon": "$(sign-out)"
       },
       {
         "command": "codeReview.runAiReview",
-        "title": "Run AI Review (Claude / Codex)",
+        "title": "Run AI Review (Claude / Codex) — let the CLI review the diff and add its suggestions",
         "category": "Code Review",
         "icon": "$(sparkle)"
       },
       {
         "command": "codeReview.importAiReport",
-        "title": "Import AI Report",
+        "title": "Import AI Report — turn an existing review report into suggestions",
         "category": "Code Review",
         "icon": "$(cloud-download)"
       },
       {
         "command": "codeReview.addGeneralComment",
-        "title": "Add General Comment",
+        "title": "Add General Comment — a comment that is not tied to a file",
         "category": "Code Review",
         "icon": "$(add)"
       },
       {
         "command": "codeReview.copyMarkdown",
-        "title": "Copy Review Markdown to Clipboard",
+        "title": "Copy Review Markdown to Clipboard — export the prompt and all comments with code context",
         "category": "Code Review",
         "icon": "$(clippy)"
       },
@@ -117,31 +117,31 @@
       },
       {
         "command": "codeReview.files.viewAsTree",
-        "title": "View as Tree",
+        "title": "View as Tree — group the changed files by folder",
         "category": "Code Review",
         "icon": "$(list-tree)"
       },
       {
         "command": "codeReview.files.viewAsList",
-        "title": "View as List",
+        "title": "View as List — show the changed files as a flat list",
         "category": "Code Review",
         "icon": "$(list-flat)"
       },
       {
         "command": "codeReview.files.hideViewed",
-        "title": "Show Unviewed Files Only",
+        "title": "Show Unviewed Files Only — hide files already marked as viewed",
         "category": "Code Review",
         "icon": "$(filter)"
       },
       {
         "command": "codeReview.files.showViewed",
-        "title": "Show All Files",
+        "title": "Show All Files — stop hiding viewed files",
         "category": "Code Review",
         "icon": "$(filter-filled)"
       },
       {
         "command": "codeReview.comments.filter",
-        "title": "Filter Comments",
+        "title": "Filter Comments — all, pending AI suggestions or accepted",
         "category": "Code Review",
         "icon": "$(filter)"
       },
