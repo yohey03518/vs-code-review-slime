@@ -235,15 +235,15 @@ async function pickCheckout(headCommit: string): Promise<boolean | undefined> {
   const choice = await vscode.window.showQuickPick(
     [
       {
-        label: '$(eye) Snapshot only',
-        description: 'Recommended',
-        detail: 'Both sides of the diff are read-only git snapshots. Your working tree is not touched.',
-        checkout: false,
-      },
-      {
         label: `$(git-commit) Checkout ${short}`,
+        description: 'Recommended',
         detail: 'Detached HEAD. The right side is the real local file, so Go to Definition and Find References work.',
         checkout: true,
+      },
+      {
+        label: '$(eye) Snapshot only',
+        detail: 'Both sides of the diff are read-only git snapshots. Your working tree is not touched.',
+        checkout: false,
       },
     ],
     { title: 'Start New Review — Workspace', placeHolder: 'How should the reviewed code be opened?' },

@@ -12,10 +12,10 @@ author) without the commits in between showing up in the diff.
 1. Open the **Code Review** icon in the Activity Bar and run **Start New Review**.
 2. Choose **Commits** (multi-select, filter by author, message or hash) or **Branch** (`base...target`).
 3. Choose how to open the code:
-   - **Snapshot only** – both sides are read-only git snapshots; the working tree is untouched.
-   - **Checkout** – detached HEAD at the newest selected commit; the right side is the real local file, so
-     Go to Definition and Find References work. A dirty working tree can be stashed automatically, and
+   - **Checkout** (default) – detached HEAD at the newest selected commit; the right side is the real local
+     file, so Go to Definition and Find References work. A dirty working tree can be stashed automatically, and
      **Finish Review & Restore Branch** switches back and restores the stash.
+   - **Snapshot only** – both sides are read-only git snapshots; the working tree is untouched.
 4. Click a file in **Changed Files** to open its side-by-side diff. Use the editor title buttons to switch to the
    single local file or to mark the file as viewed (or tick the checkbox in the list).
 5. Add comments on the right side of the diff with the `+` in the gutter. Comments about the change as a whole
