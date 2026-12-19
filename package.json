@@ -6,7 +6,7 @@
   "version": "0.2.0",
   "publisher": "slime",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
   },
