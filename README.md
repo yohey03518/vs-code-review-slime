@@ -17,7 +17,8 @@ author) without the commits in between showing up in the diff.
      **Finish Review & Restore Branch** switches back and restores the stash.
    - **Snapshot only** – both sides are read-only git snapshots; the working tree is untouched.
 4. Click a file in **Changed Files** to open its side-by-side diff. Use the editor title buttons to switch to the
-   single local file or to mark the file as viewed (or tick the checkbox in the list).
+   single local file or to mark the file as viewed. A file can also be marked by ticking its checkbox in the
+   list or with **Mark as Viewed** / **Unmark Viewed** in its context menu.
 5. Add comments on the right side of the diff with the `+` in the gutter. Comments about the change as a whole
    go into **General**.
 6. Run **Copy Review Markdown to Clipboard** to export the prompt, the review scope and every comment with its
@@ -46,7 +47,21 @@ Both commands need a review in progress and the `claude` or `codex` CLI installe
   dropping points. A report that already is the JSON array below is imported directly, without calling a CLI.
 
 Skills are looked up in `codeReview.skillPaths`: every `<name>/SKILL.md` folder and every Markdown file directly
-inside those directories.
+inside those directories (one level deep). Paths are relative to the repository root, absolute, or start with
+`~/`, so skills that live outside the reviewed repository can be added as well:
+
+```json
+"codeReview.skillPaths": [
+  ".claude/skills",
+  ".codex/skills",
+  "../.claude/skills",
+  "~/.claude/plugins/marketplaces/<marketplace>/plugins/<plugin>/skills"
+]
+```
+
+Only the text of the skill's Markdown file is added to the prompt. Skills that rely on other files in their
+folder, on subagents or on their own report format may not work well here; run those in the CLI and bring the
+result in with **Import AI Report**.
 
 Every suggestion is pinned to its file and lines and listed under **Review Comments & AI Suggestions** as
 *pending*. Use **Accept**, **Edit** (which also accepts) or **Dismiss** on the comment or in the list. Only
@@ -69,6 +84,12 @@ file is not part of the review, go to **General** with their original location k
 ]
 ```
 
+## Known issues
+
+- **File checkboxes need a second click, or stop responding, while the JetBrains ReSharper extension is
+  enabled.** VS Code redraws every tree row when focus moves into the view, which drops the click on the
+  checkbox. Use the context menu or the editor title button to mark files instead.
+
 ## Settings
 
 | Setting | Default | Description |
@@ -84,6 +105,8 @@ file is not part of the review, go to **General** with their original location k
 
 ## Development
 
+Requires Node.js, [pnpm](https://pnpm.io) and git.
+
 ```sh
 pnpm install
 pnpm run compile            # type-check and bundle to dist/
@@ -93,4 +116,5 @@ pnpm run package            # build the .vsix
 ```
 
 Press `F5` in VS Code to launch an Extension Development Host. Install a packaged build with
-`code --install-extension code-review-slime-<version>.vsix`.
+`code --install-extension code-review-slime-<version>.vsix --force` (`--force` replaces an installed build of
+the same version), then run **Developer: Reload Window**.
