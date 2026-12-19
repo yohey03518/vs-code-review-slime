@@ -11,3 +11,4 @@ vitest.config.mts
 .vscode-test/**
 pnpm-lock.yaml
 pnpm-workspace.yaml
+resources/icon.svg

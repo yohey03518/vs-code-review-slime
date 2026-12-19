@@ -2,6 +2,7 @@
   "name": "code-review-slime",
   "displayName": "Code Review Slime",
   "description": "A local code review workbench for VS Code: pick branches or commits, review diffs with native comments, pin Claude Code / Codex suggestions to the code, and export a structured Markdown report.",
+  "icon": "resources/icon.png",
   "version": "0.2.0",
   "publisher": "slime",
   "private": true,
