@@ -4,63 +4,55 @@
       <stop offset="0" stop-color="#1f2a44"/>
       <stop offset="1" stop-color="#121a2c"/>
     </linearGradient>
-    <radialGradient id="body" cx="0.38" cy="0.3" r="0.85">
-      <stop offset="0" stop-color="#d9f4ff"/>
-      <stop offset="0.45" stop-color="#9adcf8"/>
-      <stop offset="1" stop-color="#5fb8e6"/>
-    </radialGradient>
-    <radialGradient id="mouth" cx="0.5" cy="0.35" r="0.75">
-      <stop offset="0" stop-color="#2f6f9c"/>
-      <stop offset="1" stop-color="#1c4467"/>
-    </radialGradient>
+    <linearGradient id="body" x1="0.3" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#a9c8f5"/>
+      <stop offset="0.55" stop-color="#8fd0f7"/>
+      <stop offset="1" stop-color="#b6f0ff"/>
+    </linearGradient>
+    <linearGradient id="fork" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f6fa"/>
+      <stop offset="1" stop-color="#aab4c4"/>
+    </linearGradient>
   </defs>
 
   <rect width="256" height="256" rx="48" fill="url(#bg)"/>
 
   <!-- code about to be eaten -->
   <g font-family="Menlo, Consolas, 'Courier New', monospace" font-weight="700" text-anchor="middle">
-    <text x="186" y="66" font-size="46" fill="#ffd166" transform="rotate(12 186 66)">&lt;/&gt;</text>
-    <text x="212" y="112" font-size="30" fill="#7ee787" transform="rotate(-8 212 112)">{}</text>
+    <text x="92" y="56" font-size="42" fill="#ffd166" transform="rotate(-8 92 56)">&lt;/&gt;</text>
+    <text x="40" y="96" font-size="24" fill="#7ee787" transform="rotate(-18 40 96)">{}</text>
   </g>
 
-  <g transform="translate(-8 14) scale(0.94)">
   <!-- ground shadow -->
-  <ellipse cx="112" cy="222" rx="84" ry="10" fill="#000000" opacity="0.3"/>
+  <ellipse cx="118" cy="224" rx="84" ry="9" fill="#000000" opacity="0.3"/>
+
+  <!-- raised arm holding a fork (behind the body) -->
+  <g transform="rotate(24 196 96)">
+    <g fill="url(#fork)" stroke="#8792a6" stroke-width="1.5" stroke-linejoin="round">
+      <rect x="192" y="60" width="8" height="74" rx="4"/>
+      <path d="M180 22 v30 q0 14 16 14 q16 0 16 -14 v-30 h-5 v26 h-5 v-26 h-5 v26 h-2 v-26 h-5 v26 h-5 v-26 z"/>
+    </g>
+  </g>
+  <path d="M176 150 Q 196 136 206 108" fill="none" stroke="#4f97d8" stroke-width="15" stroke-linecap="round"/>
+  <path d="M176 150 Q 196 136 206 108" fill="none" stroke="#9ccdf6" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="207" cy="106" r="10" fill="#9ccdf6" stroke="#4f97d8" stroke-width="2.5"/>
 
   <!-- slime body -->
-  <path d="M112 62
-           C 62 62 26 112 26 166
-           C 26 204 56 222 112 222
-           C 168 222 198 204 198 166
-           C 198 112 162 62 112 62 Z"
-        fill="url(#body)" stroke="#4aa3d6" stroke-width="4"/>
+  <path d="M118 72
+           C 70 72 34 116 34 164
+           C 34 204 64 224 118 224
+           C 172 224 202 204 202 164
+           C 202 116 166 72 118 72 Z"
+        fill="url(#body)" stroke="#4f97d8" stroke-width="3.5"/>
 
   <!-- highlights -->
-  <ellipse cx="72" cy="104" rx="18" ry="10" fill="#ffffff" opacity="0.75" transform="rotate(-38 72 104)"/>
-  <circle cx="52" cy="128" r="5" fill="#ffffff" opacity="0.7"/>
+  <path d="M74 106 q10 -14 30 -18 q8 0 6 6 q-16 4 -26 16 q-8 4 -10 -4 z" fill="#ffffff" opacity="0.85"/>
+  <ellipse cx="118" cy="206" rx="52" ry="10" fill="#ffffff" opacity="0.25"/>
 
-  <!-- eyes -->
-  <g fill="#17263f">
-    <ellipse cx="86" cy="138" rx="10" ry="13"/>
-    <ellipse cx="142" cy="132" rx="10" ry="13"/>
-  </g>
-  <g fill="#ffffff">
-    <circle cx="90" cy="133" r="4"/>
-    <circle cx="146" cy="127" r="4"/>
-  </g>
+  <!-- eyes: plain dots -->
+  <circle cx="98" cy="142" r="5" fill="#17263f"/>
+  <circle cx="142" cy="142" r="5" fill="#17263f"/>
 
-  <!-- open mouth -->
-  <path d="M96 164 Q 122 150 148 160 Q 150 198 122 200 Q 96 198 96 164 Z" fill="url(#mouth)" stroke="#2a6594" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M108 190 Q 122 180 138 188 Q 134 199 122 200 Q 112 199 108 190 Z" fill="#ff8fa3"/>
-
-  <!-- cheeks -->
-  <ellipse cx="68" cy="164" rx="10" ry="6" fill="#ff9fb5" opacity="0.55"/>
-  <ellipse cx="170" cy="158" rx="10" ry="6" fill="#ff9fb5" opacity="0.55"/>
-  </g>
-
-  <!-- crumbs of code falling towards the mouth -->
-  <g fill="#ffd166">
-    <rect x="176" y="96" width="9" height="9" rx="2" transform="rotate(20 180 100)"/>
-    <rect x="190" y="136" width="7" height="7" rx="2" fill="#7ee787" transform="rotate(-15 193 139)"/>
-  </g>
+  <!-- blush -->
+  <ellipse cx="164" cy="176" rx="11" ry="7" fill="#ff8fa3" opacity="0.6"/>
 </svg>
