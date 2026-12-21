@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 – 2026-12-21
+
+### Review
+
+- Branch mode now asks for the branch to review first and the base branch second. The current branch is listed
+  first in the first step, and the branch you picked is left out of the base list.
+
 ## 1.0.0 – 2026-12-19
 
 First public release.
