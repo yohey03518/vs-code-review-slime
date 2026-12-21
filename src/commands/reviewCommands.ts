@@ -195,25 +195,26 @@ async function pickBranches(git: GitService): Promise<ReviewScope | undefined> {
     return undefined;
   }
 
-  const bases = [...PREFERRED_BASES.filter((b) => branches.includes(b)), ...branches.filter((b) => !PREFERRED_BASES.includes(b))];
-  const baseBranch = await vscode.window.showQuickPick(bases, {
-    title: 'Start New Review — Branch (1/2)',
-    placeHolder: 'Select the base branch',
-  });
-  if (!baseBranch) {
-    return undefined;
-  }
-
-  const targets = branches.filter((b) => b !== baseBranch);
+  const targets = [...branches];
   if (current && targets.includes(current)) {
     targets.splice(targets.indexOf(current), 1);
     targets.unshift(current);
   }
   const target = await vscode.window.showQuickPick(
     targets.map((label) => ({ label, description: label === current ? 'current branch' : undefined })),
-    { title: 'Start New Review — Branch (2/2)', placeHolder: `Select the branch to review against ${baseBranch}` },
+    { title: 'Start New Review — Branch (1/2)', placeHolder: 'Select the branch to review' },
   );
   if (!target) {
+    return undefined;
+  }
+
+  const others = branches.filter((b) => b !== target.label);
+  const bases = [...PREFERRED_BASES.filter((b) => others.includes(b)), ...others.filter((b) => !PREFERRED_BASES.includes(b))];
+  const baseBranch = await vscode.window.showQuickPick(bases, {
+    title: 'Start New Review — Branch (2/2)',
+    placeHolder: `Select the base branch to compare ${target.label} against`,
+  });
+  if (!baseBranch) {
     return undefined;
   }
 

@@ -12,7 +12,8 @@ author) without the commits in between showing up in the diff.
 ## Usage
 
 1. Open the **Code Review** icon in the Activity Bar and run **Start New Review**.
-2. Choose **Commits** (multi-select, filter by author, message or hash) or **Branch** (`base...target`).
+2. Choose **Commits** (multi-select, filter by author, message or hash) or **Branch** (pick the branch to
+   review, then its base; compared as `base...target`).
 3. Choose how to open the code:
    - **Checkout** (default) – detached HEAD at the newest selected commit; the right side is the real local
      file, so Go to Definition and Find References work. A dirty working tree can be stashed automatically, and
